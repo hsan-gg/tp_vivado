@@ -1,17 +1,3 @@
-----------------------------------------------------------------------------------
--- Atelier 5 - Partie 1 : Detecteur de la sequence 101 - Machine de Mealy
--- (figure 2, avec recouvrement : 10101 donne deux detections)
---
---   Etat | din = 0     | din = 1
---   -----+-------------+------------
---    A   | A / 0       | B / 0        A : aucun element recu
---    B   | C / 0       | B / 0        B : "1" recu
---    C   | A / 0       | B / 1        C : "10" recu
---
--- Mealy : la sortie depend de l'etat ET de l'entree :
---   dout = '1' quand on est en C et que din = '1'.
--- reset asynchrone, actif a '1' (retour en A).
-----------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -23,52 +9,48 @@ entity DET_Mealy is
 end DET_Mealy;
 
 architecture Behavioral of DET_Mealy is
-
-    type etat_type is (A, B, C);
-    signal etat_present, etat_suivant : etat_type;
-
+    type Etat is (A, B, C);          -- A : rien recu, B : "1" recu, C : "10" recu
+    signal Etat_present, Etat_futur : Etat := A;
 begin
-
-    -- 1. registre d'etat (sequentiel)
-    reg_etat : process (CLK, reset)
+    -- 1) process sequentiel : registre d'etat (reset asynchrone)
+    Sequentiel_maj_etat : process (CLK, reset)
     begin
         if reset = '1' then
-            etat_present <= A;
-        elsif rising_edge(CLK) then
-            etat_present <= etat_suivant;
+            Etat_present <= A;
+        elsif (CLK'event and CLK = '1') then
+            Etat_present <= Etat_futur;
         end if;
-    end process;
+    end process Sequentiel_maj_etat;
 
-    -- 2. etat suivant et sortie (combinatoire)
-    comb : process (etat_present, din)
+    -- 2) process combinatoire : calcul de l'etat futur
+    Combinatoire_etats : process (din, Etat_present)
     begin
-        -- valeurs par defaut
-        etat_suivant <= etat_present;
-        dout         <= '0';
-
-        case etat_present is
+        case Etat_present is
             when A =>
-                if din = '1' then
-                    etat_suivant <= B;
-                else
-                    etat_suivant <= A;
+                if din = '1' then Etat_futur <= B;
+                else              Etat_futur <= A;
                 end if;
-
             when B =>
-                if din = '1' then
-                    etat_suivant <= B;
-                else
-                    etat_suivant <= C;
+                if din = '0' then Etat_futur <= C;
+                else              Etat_futur <= B;
                 end if;
-
             when C =>
-                if din = '1' then
-                    etat_suivant <= B;
-                    dout         <= '1';      -- sequence 101 detectee
-                else
-                    etat_suivant <= A;
+                if din = '1' then Etat_futur <= B;
+                else              Etat_futur <= A;
                 end if;
         end case;
-    end process;
+    end process Combinatoire_etats;
 
+    -- 3) process combinatoire : sortie de Mealy = f(etat present, entree)
+    Combinatoire_sorties : process (din, Etat_present)
+    begin
+        case Etat_present is
+            when C =>
+                if din = '1' then dout <= '1';
+                else              dout <= '0';
+                end if;
+            when others =>
+                dout <= '0';
+        end case;
+    end process Combinatoire_sorties;
 end Behavioral;

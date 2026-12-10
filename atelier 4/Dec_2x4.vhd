@@ -1,9 +1,3 @@
-----------------------------------------------------------------------------------
--- Atelier 4 - Partie 1 : Decodeur 2 vers 4
---   G = '1'           -> toutes les sorties a 0 (decodeur desactive)
---   G = '0'           -> s_out(e_in) = '1', les autres a '0'
--- Ecrit avec un process et l'instruction case.
-----------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -15,10 +9,9 @@ end Dec_2x4;
 
 architecture Behavioral of Dec_2x4 is
 begin
-
     process (G, e_in)
     begin
-        if G = '1' then
+        if G = '1' then                          -- G = '1' : decodeur desactive
             s_out <= "0000";
         else
             case e_in is
@@ -30,5 +23,4 @@ begin
             end case;
         end if;
     end process;
-
 end Behavioral;

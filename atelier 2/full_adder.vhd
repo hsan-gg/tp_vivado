@@ -1,11 +1,3 @@
-----------------------------------------------------------------------------------
--- Atelier 2 - Partie 2 : Additionneur complet (figure 3)
--- Deux demi-additionneurs + une porte OR :
---   HA1 : A + B          -> S1,  Cout1
---   HA2 : S1 + Cin       -> S,   Cout2
---   Cout = Cout1 or Cout2
--- Necessite Half_ADD.vhd dans le projet.
-----------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -18,7 +10,6 @@ entity full_adder is
 end full_adder;
 
 architecture Structural of full_adder is
-
     component Half_ADD is
         Port ( A : in  STD_LOGIC;
                B : in  STD_LOGIC;
@@ -26,13 +17,9 @@ architecture Structural of full_adder is
                C : out STD_LOGIC);
     end component;
 
-    signal S1, Cout1, Cout2 : STD_LOGIC;
-
+    signal S1, C1, C2 : STD_LOGIC;   -- fils internes
 begin
-
-    HA1 : Half_ADD port map (A => A,  B => B,   S => S1, C => Cout1);
-    HA2 : Half_ADD port map (A => S1, B => Cin, S => S,  C => Cout2);
-
-    Cout <= Cout1 or Cout2;
-
+    HA1 : Half_ADD port map (A => A,  B => B,   S => S1, C => C1);
+    HA2 : Half_ADD port map (A => S1, B => Cin, S => S,  C => C2);
+    Cout <= C1 or C2;
 end Structural;

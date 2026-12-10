@@ -1,20 +1,8 @@
-----------------------------------------------------------------------------------
--- Atelier 6 - Partie 2, question 2 : LFSR 8 bits a longueur maximale
---
--- Matlab : primpoly(8) donne  D^8 + D^4 + D^3 + D^2 + 1
--- soit P(x) = 1 + x^2 + x^3 + x^4 + x^8 (polynome primitif).
--- Avec un polynome primitif de degre 8, la periode est maximale :
---   2^8 - 1 = 255 valeurs (tous les etats sauf "00000000").
---
--- Seule la retroaction change par rapport a LFSR.vhd :
---   x^2 -> S1,  x^3 -> S2,  x^4 -> S3,  x^8 -> S7
---   retro = S1 xor S2 xor S3 xor S7
--- Meme interface et meme commande START que LFSR.vhd.
--- Necessite DFF_RS.vhd dans le projet.
-----------------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
+-- LFSR a longueur maximale : primpoly(8) = D^8+D^4+D^3+D^2+1
+-- P(x) = 1 + x^2 + x^3 + x^4 + x^8 -> prises S1, S2, S3, S7 (255 valeurs)
 entity LFSR_max is
     Port ( CLK   : in  STD_LOGIC;
            START : in  STD_LOGIC;
@@ -22,44 +10,31 @@ entity LFSR_max is
 end LFSR_max;
 
 architecture Structural of LFSR_max is
-
     component DFF_RS is
-        Port ( D     : in  STD_LOGIC;
-               Set   : in  STD_LOGIC;
-               Reset : in  STD_LOGIC;
-               CLK   : in  STD_LOGIC;
-               Q     : out STD_LOGIC;
-               Qn    : out STD_LOGIC);
+        Port ( D, Set, Reset, CLK : in  STD_LOGIC;
+               Q, Qn              : out STD_LOGIC);
     end component;
 
-    signal etat     : STD_LOGIC_VECTOR (7 downto 0);
-    signal entree_D : STD_LOGIC_VECTOR (7 downto 0);
-    signal set_n    : STD_LOGIC_VECTOR (7 downto 0);
-    signal reset_n  : STD_LOGIC_VECTOR (7 downto 0);
-    signal retro    : STD_LOGIC;
-
+    signal Q_int     : STD_LOGIC_VECTOR (7 downto 0);   -- etat courant du registre
+    signal D_int     : STD_LOGIC_VECTOR (7 downto 0);   -- entrees D des bascules
+    signal Set_int   : STD_LOGIC_VECTOR (7 downto 0);
+    signal Reset_int : STD_LOGIC_VECTOR (7 downto 0);
 begin
+    -- START = '0' : bascule 0 forcee a 0, bascules 1..7 forcees a 1 -> etat "11111110"
+    -- START = '1' : tous les Set/Reset a '1' (inactifs) -> decalage normal
+    Set_int(0)            <= '1';
+    Reset_int(0)          <= START;
+    Set_int(7 downto 1)   <= (others => START);
+    Reset_int(7 downto 1) <= (others => '1');
 
-    -- retroaction : polynome primitif 1 + x^2 + x^3 + x^4 + x^8
-    retro <= etat(1) xor etat(2) xor etat(3) xor etat(7);
+    -- retroaction P(x) = 1 + x^2 + x^3 + x^4 + x^8 : XOR des sorties S1, S2, S3 et S7
+    D_int(0)          <= Q_int(1) xor Q_int(2) xor Q_int(3) xor Q_int(7);
+    D_int(7 downto 1) <= Q_int(6 downto 0);            -- decalage S0 -> S1 -> ... -> S7
 
-    entree_D(0)          <= retro;
-    entree_D(7 downto 1) <= etat(6 downto 0);
+    GEN_FF : for i in 0 to 7 generate
+        FF : DFF_RS port map (D => D_int(i), Set => Set_int(i), Reset => Reset_int(i),
+                              CLK => CLK, Q => Q_int(i), Qn => open);
+    end generate GEN_FF;
 
-    set_n(0)            <= '1';
-    reset_n(0)          <= START;
-    set_n(7 downto 1)   <= (others => START);
-    reset_n(7 downto 1) <= (others => '1');
-
-    GEN_DFF : for i in 0 to 7 generate
-        DFF_i : DFF_RS port map (D     => entree_D(i),
-                                 Set   => set_n(i),
-                                 Reset => reset_n(i),
-                                 CLK   => CLK,
-                                 Q     => etat(i),
-                                 Qn    => open);
-    end generate GEN_DFF;
-
-    S <= etat;
-
+    S <= Q_int;
 end Structural;
