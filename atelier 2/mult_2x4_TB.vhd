@@ -1,10 +1,9 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.STD_LOGIC_TEXTIO.ALL;
-
-library STD;
 use STD.TEXTIO.ALL;
 
+-- Testbench de mult_2x4 : lit A et B dans un fichier, ecrit A, B, P dans un autre
 entity mult_2x4_TB is
 end mult_2x4_TB;
 
@@ -22,28 +21,26 @@ begin
     DUT : mult_2x4 generic map (N => 2)
                    port map (A => A_TB, B => B_TB, P => P_TB);
 
-    stimulus : process
-        file Finput  : TEXT open READ_MODE  is "C:/TP/Project_MULT/Project_MULT.sim/input_file.txt";
-        file Foutput : TEXT open WRITE_MODE is "C:/TP/Project_MULT/Project_MULT.sim/ouput_file.txt";
-        variable current_read_line   : line;
-        variable current_read_field1 : STD_LOGIC_VECTOR (1 downto 0);
-        variable current_read_field2 : STD_LOGIC_VECTOR (1 downto 0);
-        variable current_write_line  : line;
+    process
+        file Fin  : TEXT open READ_MODE  is "C:/TP/Project_MULT/Project_MULT.sim/input_file.txt";
+        file Fout : TEXT open WRITE_MODE is "C:/TP/Project_MULT/Project_MULT.sim/ouput_file.txt";
+        variable Lin, Lout : line;
+        variable va, vb    : STD_LOGIC_VECTOR (1 downto 0);
     begin
-        while (not endfile(Finput)) loop
-            readline(Finput, current_read_line);
-            read(current_read_line, current_read_field1);
-            read(current_read_line, current_read_field2);
-            A_TB <= current_read_field1;
-            B_TB <= current_read_field2;
+        while not endfile(Fin) loop
+            -- lire une ligne "AA BB"
+            readline(Fin, Lin);
+            read(Lin, va);
+            read(Lin, vb);
+            A_TB <= va;
+            B_TB <= vb;
             wait for 10 ns;
-            write(current_write_line, string'("A = "));
-            write(current_write_line, A_TB);
-            write(current_write_line, string'(" B = "));
-            write(current_write_line, B_TB);
-            write(current_write_line, string'(" P = "));
-            write(current_write_line, P_TB);
-            writeline(Foutput, current_write_line);
+
+            -- ecrire "A = .. B = .. P = ...."
+            write(Lout, string'("A = "));  write(Lout, A_TB);
+            write(Lout, string'(" B = ")); write(Lout, B_TB);
+            write(Lout, string'(" P = ")); write(Lout, P_TB);
+            writeline(Fout, Lout);
         end loop;
         wait;
     end process;

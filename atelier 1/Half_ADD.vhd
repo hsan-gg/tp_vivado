@@ -1,6 +1,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
+-- Demi-additionneur
 entity Half_ADD is
     Port ( A : in  STD_LOGIC;
            B : in  STD_LOGIC;
@@ -10,6 +11,6 @@ end Half_ADD;
 
 architecture Behavioral of Half_ADD is
 begin
-    S <= A xor B;       -- somme
-    R <= A and B;       -- retenue
+    S <= A xor B;    -- somme
+    R <= A and B;    -- retenue
 end Behavioral;

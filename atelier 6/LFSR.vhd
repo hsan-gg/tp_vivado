@@ -1,6 +1,8 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
+-- LFSR 8 bits, P(x) = 1 + x^3 + x^8, fait de 8 bascules DFF_RS
+-- START = '0' : charge "11111110"     START = '1' : le registre tourne
 entity LFSR is
     Port ( CLK   : in  STD_LOGIC;
            START : in  STD_LOGIC;
@@ -13,21 +15,14 @@ architecture Structural of LFSR is
                Q, Qn              : out STD_LOGIC);
     end component;
 
-    signal Q_int     : STD_LOGIC_VECTOR (7 downto 0);   -- etat courant du registre
-    signal D_int     : STD_LOGIC_VECTOR (7 downto 0);   -- entrees D des bascules
-    signal Set_int   : STD_LOGIC_VECTOR (7 downto 0);
-    signal Reset_int : STD_LOGIC_VECTOR (7 downto 0);
+    signal Q_int, D_int, Set_int, Reset_int : STD_LOGIC_VECTOR (7 downto 0);
 begin
-    -- START = '0' : bascule 0 forcee a 0, bascules 1..7 forcees a 1 -> etat "11111110"
-    -- START = '1' : tous les Set/Reset a '1' (inactifs) -> decalage normal
-    Set_int(0)            <= '1';
-    Reset_int(0)          <= START;
-    Set_int(7 downto 1)   <= (others => START);
-    Reset_int(7 downto 1) <= (others => '1');
+    -- chargement : bascule 0 mise a 0, bascules 1 a 7 mises a 1
+    Set_int   <= START & START & START & START & START & START & START & '1';
+    Reset_int <= "1111111" & START;
 
-    -- retroaction P(x) = 1 + x^3 + x^8 : XOR des sorties S2 et S7
-    D_int(0)          <= Q_int(2) xor Q_int(7);
-    D_int(7 downto 1) <= Q_int(6 downto 0);            -- decalage S0 -> S1 -> ... -> S7
+    -- decalage S0 -> S1 -> ... -> S7, retroaction S2 xor S7 dans S0
+    D_int <= Q_int(6 downto 0) & (Q_int(2) xor Q_int(7));
 
     GEN_FF : for i in 0 to 7 generate
         FF : DFF_RS port map (D => D_int(i), Set => Set_int(i), Reset => Reset_int(i),

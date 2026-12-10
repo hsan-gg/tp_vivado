@@ -1,6 +1,8 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
+-- Decodeur 3 vers 8 fait d'un decodeur 2 vers 4
+-- e_in(2) choisit la moitie basse (0) ou haute (1) des sorties
 entity Dec_3x8 is
     Port ( G     : in  STD_LOGIC;
            e_in  : in  STD_LOGIC_VECTOR (2 downto 0);
@@ -18,13 +20,6 @@ architecture Structural of Dec_3x8 is
 begin
     DEC : Dec_2x4 port map (G => G, e_in => e_in(1 downto 0), s_out => s_in);
 
-    -- e_in(2) = '0' : moitie basse ; e_in(2) = '1' : moitie haute
-    s_out(0) <= s_in(0) and (not e_in(2));
-    s_out(1) <= s_in(1) and (not e_in(2));
-    s_out(2) <= s_in(2) and (not e_in(2));
-    s_out(3) <= s_in(3) and (not e_in(2));
-    s_out(4) <= s_in(0) and e_in(2);
-    s_out(5) <= s_in(1) and e_in(2);
-    s_out(6) <= s_in(2) and e_in(2);
-    s_out(7) <= s_in(3) and e_in(2);
+    s_out(3 downto 0) <= s_in when e_in(2) = '0' else "0000";
+    s_out(7 downto 4) <= s_in when e_in(2) = '1' else "0000";
 end Structural;

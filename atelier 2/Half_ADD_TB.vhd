@@ -1,53 +1,42 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.STD_LOGIC_TEXTIO.ALL;
-
-library STD;
 use STD.TEXTIO.ALL;
 
+-- Testbench de Half_ADD : lit A et B dans un fichier, affiche le resultat dans la console Tcl
 entity Half_ADD_TB is
 end Half_ADD_TB;
 
 architecture Behavioral of Half_ADD_TB is
     component Half_ADD is
-        Port ( A : in  STD_LOGIC;
-               B : in  STD_LOGIC;
-               S : out STD_LOGIC;
-               C : out STD_LOGIC);
+        Port ( A, B : in  STD_LOGIC;
+               S, C : out STD_LOGIC);
     end component;
 
-    signal A_TB : STD_LOGIC;
-    signal B_TB : STD_LOGIC;
-    signal S_TB : STD_LOGIC;
-    signal C_TB : STD_LOGIC;
+    signal A_TB, B_TB, S_TB, C_TB : STD_LOGIC;
 begin
-    -- circuit sous test
     DUT : Half_ADD port map (A => A_TB, B => B_TB, S => S_TB, C => C_TB);
 
-    -- stimuli
-    stimulus : process
-        file Finput : TEXT open READ_MODE is "C:/TP/Project_ADD/Project_ADD.sim/input_file.txt";
-        variable current_read_line   : line;
-        variable current_read_field1 : STD_LOGIC;
-        variable current_read_field2 : STD_LOGIC;
-        variable current_write_line  : line;
+    process
+        file Fin : TEXT open READ_MODE is "C:/TP/Project_ADD/Project_ADD.sim/input_file.txt";
+        variable Lin, Lout : line;
+        variable va, vb    : STD_LOGIC;
     begin
-        while (not endfile(Finput)) loop
-            readline(Finput, current_read_line);
-            read(current_read_line, current_read_field1);
-            read(current_read_line, current_read_field2);
-            A_TB <= current_read_field1;
-            B_TB <= current_read_field2;
+        while not endfile(Fin) loop
+            -- lire une ligne "A B"
+            readline(Fin, Lin);
+            read(Lin, va);
+            read(Lin, vb);
+            A_TB <= va;
+            B_TB <= vb;
             wait for 10 ns;
-            write(current_write_line, string'("A = "));
-            write(current_write_line, A_TB);
-            write(current_write_line, string'(" B = "));
-            write(current_write_line, B_TB);
-            write(current_write_line, string'(" S = "));
-            write(current_write_line, S_TB);
-            write(current_write_line, string'(" C = "));
-            write(current_write_line, C_TB);
-            writeline(OUTPUT, current_write_line);
+
+            -- afficher "A = . B = . S = . C = ."
+            write(Lout, string'("A = "));  write(Lout, A_TB);
+            write(Lout, string'(" B = ")); write(Lout, B_TB);
+            write(Lout, string'(" S = ")); write(Lout, S_TB);
+            write(Lout, string'(" C = ")); write(Lout, C_TB);
+            writeline(OUTPUT, Lout);
         end loop;
         wait;
     end process;

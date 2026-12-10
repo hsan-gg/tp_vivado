@@ -1,6 +1,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
+-- Bascule D sur front montant
 entity BASCULE_D is
     Port ( D   : in  STD_LOGIC;
            CLK : in  STD_LOGIC;
@@ -11,7 +12,7 @@ architecture Behavioral of BASCULE_D is
 begin
     process (CLK)
     begin
-        if (CLK'event and CLK = '1') then     -- front montant
+        if rising_edge(CLK) then
             Q <= D;
         end if;
     end process;
