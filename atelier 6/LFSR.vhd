@@ -17,9 +17,10 @@ architecture Structural of LFSR is
 
     signal Q_int, D_int, Set_int, Reset_int : STD_LOGIC_VECTOR (7 downto 0);
 begin
-    -- chargement : bascule 0 mise a 0, bascules 1 a 7 mises a 1
-    Set_int   <= START & START & START & START & START & START & START & '1';
-    Reset_int <= "1111111" & START;
+    
+    -- chargement (Set/Reset actifs a '0') : bascule 0 mise a 0, bascules 1 a 7 mises a 1
+    Set_int   <= (7 downto 1 => START, 0 => '1');
+    Reset_int <= (7 downto 1 => '1',   0 => START);
 
     -- decalage S0 -> S1 -> ... -> S7, retroaction S2 xor S7 dans S0
     D_int <= Q_int(6 downto 0) & (Q_int(2) xor Q_int(7));
